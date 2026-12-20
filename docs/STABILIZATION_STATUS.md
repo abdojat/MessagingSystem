@@ -23,6 +23,7 @@ Fresh validation from this handoff pass is mirrored in [`FINAL_REPOSITORY_HANDOF
 | Alembic single head and fresh migration | Passed at `0024_phase11_merkle_audit`; an empty database contained zero synthetic checkpoint batches |
 | Retained-volume migration | Passed from `0016_backfill_owner_memberships` through `0024_phase11_merkle_audit`; the Phase 3 attachment backfill safely skipped JSON `null`/non-array legacy values, and its isolated PostgreSQL regression passed |
 | Retained RabbitMQ topology | Three current legacy unbounded user queues were narrowly migrated to bounded arguments; audited replay left all 18 desired binding generations reconciled and no failed/pending outbox rows |
+| Backup/restore drill | Repeatable isolated PostgreSQL + upload restore check added; see the [drill](TESTING.md#disposable-backuprestore-drill) for scope and GitHub Actions for run evidence. |
 | Safe release verifier | Passed, including 353 backend tests, frontend checks, locale parity, Compose renders, and hardened Nginx syntax |
 | Data-creating release-candidate verifier | Passed core identity, RBAC, delivery, encryption, upload, sync, presence, session, audit, and removal checks; external SMTP transport was not exercised |
 | Merkle demo and operator CLI | Passed hashes, inclusion proof, Ed25519 signature, checkpoint chain, expected tamper rejection, status/verify/proof, and online/offline anchor verification |
