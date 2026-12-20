@@ -10,6 +10,18 @@
 
 The production-oriented profile is not production certification, multi-host HA, or a replacement for operator-managed DNS, trusted certificates, secret storage, backups, monitoring, and recovery procedures.
 
+## Backup and recovery boundaries
+
+Keep a matched PostgreSQL backup and an archive of the persistent upload volume
+(`/data/uploads`). A database-only restore cannot recover attachment bytes. Preserve
+the matching data key configuration in a separate, access-controlled backup; do not
+commit it or put it in the application backup archive. Quiesce application writers
+(including the worker) before a coordinated offline snapshot unless the operator has
+designed and verified a different consistency procedure. Restore first in an isolated
+environment and verify subscriber sync and authorized attachment downloads. See the
+[synthetic restore drill](TESTING.md#disposable-backuprestore-drill). It does not automate
+a production backup, define retention, or recover in-flight broker events.
+
 ## Hardened local/demo profile
 
 This profile uses the development `.env` and credentials but puts PostgreSQL, RabbitMQ, Redis, backend, worker, and frontend on a private network. Nginx publishes HTTP port `8080` and applies bounded request/header/body/connection/time behavior.

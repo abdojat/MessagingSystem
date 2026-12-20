@@ -15,6 +15,37 @@ The safest complete wrapper creates uniquely named disposable PostgreSQL/Redis c
 python scripts/verify_release.py
 ```
 
+## Disposable backup/restore drill
+
+From the repository root, with Python 3.11+ and Docker Compose v2 with
+`up --wait` support:
+
+```bash
+python3 scripts/verify_backup_restore.py
+```
+
+The drill starts a uniquely named source project, writes a synthetic message and attached
+file, and verifies both through the subscriber API. It then stops application writes and
+takes a matched PostgreSQL custom-format dump and upload-volume tar archive. It destroys
+the source, restores into fresh database and upload volumes in a separately named project,
+and logs in again as the subscriber. Success requires REST sync to return the same
+message ID and text, the original attachment ID to still be linked, the authorized download
+to match byte-for-byte, and an outsider to receive HTTP 403. The process exits nonzero
+on any failed check.
+
+The drill uses a private network, publishes no host ports, and never reads the repository
+`.env` or accepts a database URL. Both projects use the same per-run synthetic data
+key so restored contents remain readable. Secrets and backups live only in its temporary
+directory for the run, and the script removes its own containers, volumes, and test image
+on exit. Use a disposable-capable local Docker context; do not run it on a production host.
+If interrupted by a hard kill, inspect the printed/Compose-reported `msg-backup-…` project
+names and clean up only those exact projects. The path-scoped **Backup and restore drill**
+GitHub Actions check exercises the same command.
+
+This verifies a basic application-data restore, not a production backup schedule, disaster
+recovery SLA, live snapshot consistency, or recovery of Redis/RabbitMQ transient state.
+For operational boundaries, see [Deployment](DEPLOYMENT.md#backup-and-recovery-boundaries).
+
 ## Backend full suite
 
 Host environment:
